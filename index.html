@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tentang Seseorang</title>
+
+<style>
+body {
+  background-color: #000;
+  color: #00ff00;
+  font-family: "Courier New", monospace;
+  line-height: 1.7;
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+input, button {
+  background: #000;
+  color: #00ff00;
+  border: 1px solid #00ff00;
+  padding: 6px 10px;
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  background: #003300;
+}
+
+hr {
+  border: 1px solid #00ff00;
+}
+
+i {
+  color: #66ff66;
+}
+
+#content, #step2, #real {
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h3>Login</h3>
+  <input type="password" id="pw">
+  <button onclick="check1()">Masuk</button>
+  <p id="res"></p>
+</div>
+
+<div id="content"></div>
+
+<div id="step2">
+  <hr>
+  <h3>Teks ???</h3>
+  <p><i>"One more step :)"</i></p>
+  <input type="text" id="pw2">
+  <button onclick="check2()">Kirim</button>
+  <p id="res2"></p>
+</div>
+
+<div id="real"></div>
+
+<script>
+async function sha256(str) {
+  const data = new TextEncoder().encode(str);
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(buf))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+const encodedFake =
+"PGgxPlRlbnRhbmcgU2VzZW9yYW5nPC9oMT4KPHA+SW"+
+"EgYnVrYW4gc29zb2sgYmFueWFrIGJpY2FyYS48L3A+"+
+"CjxwPlNlamFrIGtlY2lsLCBpYSBiZWxhamFyIGJhaH"+
+"dhIGR1bmlhIHRpZGFrIHNlbGFsdSByYW1haC48L3A+"+
+"CjxwPklhIHBlcm5haCBnYWdhbCwgYmVya2FsaS1rYW"+
+"xpaS48L3A+CjxwPkJhZ2kgZGlyaW55YSwgYmVsYWph"+
+"ciBhZGFsYWggYmVudHVrIHBlcmxhd2FuYW4gcGFsaW"+
+"5nIHN1bnlpLjwvcD4=";
+
+const encodedReal =
+"PGgxPlRlbmdhbnQgRGlyaTwvaDE+CjxwPklhIG1lbm"+
+"dvbmFra2FuIGR1bmlhIGRlbmdhbiBjYXJhbnlhIHNl"+
+"bmRpcmkuPC9wPgo8cD5TdWthIG1haW4sIGthZGFuZy"+
+"Bib2RvLCBrYWRhbmcgcGludGFyLiBQZW5pa2lyYW5u"+
+"eWEgdGlkYWsgbHVnYXMuPC9wPgo8cD5JbnRyb3Zlcn"+
+"QsIG51bXBlbCBkaSBrZXJhbWFpYW4sIG5hbXVuIGFt"+
+"YW4gZGVuZ2FuIGR1bmlhbnlhIHNlbmRpcmkuPC9wPg"+
+"o8cD5JYSB0aWRhayBzZW1wdXJuYSwgdGFwaSB0ZXJ1"+
+"cyBiZWxhamFyIG1lbmdlcnRpIGRpcmlueWEgc2VuZG"+
+"lyaS48L3A+";
+
+const PASS1 =
+"6d9dbc27f9c6f0f45fd2bb108e58f5fb25c3d09ab2842323667db4ecd0d373d1";
+
+const PASS2 =
+"fcadb374cfd38fc81a479004b206a0779407087c3dda0c982fa385f3d33e0394";
+
+async function check1() {
+  const hash = await sha256(document.getElementById("pw").value);
+
+  if (hash === PASS1) {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("content").innerHTML = atob(encodedFake);
+    document.getElementById("content").style.display = "block";
+    document.getElementById("step2").style.display = "block";
+  } else {
+    document.getElementById("res").innerText = "Namaku dalam Base64";
+  }
+}
+
+async function check2() {
+  const hash = await sha256(
+    document.getElementById("pw2").value.toUpperCase()
+  );
+
+  if (hash === PASS2) {
+    document.getElementById("step2").style.display = "none";
+    document.getElementById("real").innerHTML =
+      "<hr>" + atob(encodedReal);
+    document.getElementById("real").style.display = "block";
+  } else {
+    document.getElementById("res2").innerText = "Salah.";
+  }
+}
+</script>
+
+</body>
+</html>
